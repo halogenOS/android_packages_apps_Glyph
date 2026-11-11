@@ -15,8 +15,7 @@ import kotlin.reflect.KClass
 internal object HiddenMembers {
 
     /** The value of the static field [name] of [owner]. */
-    @Suppress("UNCHECKED_CAST")
-    fun <T> constant(owner: KClass<*>, name: String): T = owner.java.getField(name).get(null) as T
+    inline fun <reified T> constant(owner: KClass<*>, name: String): T = owner.java.getField(name).get(null) as T
 
     /** The public method [name] of [owner] taking [parameters]. */
     fun method(owner: KClass<*>, name: String, vararg parameters: Class<*>): Method = owner.java.getMethod(name, *parameters)
