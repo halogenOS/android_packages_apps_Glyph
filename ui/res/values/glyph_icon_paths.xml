@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     SPDX-FileCopyrightText: The halogenOS Project
+     SPDX-License-Identifier: Apache-2.0
+-->
+<resources>
+    <!-- Path data shared by the icons of the app, on the 24 unit grid of their vectors. The back is the outline of the
+         phone with the camera light, the diagonal light and the line at the bottom. -->
+    <string name="glyph_icon_back_path" translatable="false">M8.5,1.5 H15.5 A3,3 0 0 1 18.5,4.5 V19.5 A3,3 0 0 1 15.5,22.5 H8.5 A3,3 0 0 1 5.5,19.5 V4.5 A3,3 0 0 1 8.5,1.5 Z M8,4.9 A1.2,1.2 0 1 1 10.4,4.9 A1.2,1.2 0 1 1 8,4.9 Z M15.2,3.9 L13.9,5.4 M12,17.4 L12,18</string>
+    <string name="glyph_icon_ring_path" translatable="false">M15.11,9 A2.2,2.2 0 0 1 15.7,10.5 L15.7,13.1 A2.2,2.2 0 0 1 15.11,14.6 M13.7,15.29 A2.2,2.2 0 0 1 13.5,15.3 L10.5,15.3 A2.2,2.2 0 0 1 9.81,15.19 M8.6,14.2 A2.2,2.2 0 0 1 8.3,13.1 L8.3,10.5 A2.2,2.2 0 0 1 8.4,9.86 M9.36,8.62 A2.2,2.2 0 0 1 10.5,8.3 L13.5,8.3 A2.2,2.2 0 0 1 13.7,8.31</string>
+    <string name="glyph_icon_dot_path" translatable="false">M11.25,20.2 A0.75,0.75 0 1 1 12.75,20.2 A0.75,0.75 0 1 1 11.25,20.2 Z</string>
+</resources>

@@ -10,6 +10,18 @@
     android:viewportHeight="24"
     android:tint="?android:attr/colorControlNormal">
     <path
+        android:pathData="@string/glyph_icon_back_path"
+        android:strokeColor="@android:color/white"
+        android:strokeWidth="1.5"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <path
+        android:pathData="M9.6,10.6 L9.6,13.6 M12,9.2 L12,15 M14.4,11.4 L14.4,12.8"
+        android:strokeColor="@android:color/white"
+        android:strokeWidth="1.5"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <path
         android:fillColor="@android:color/white"
-        android:pathData="M10,20h4V4h-4v16zM4,20h4v-8H4v8zM16,9v11h4V9h-4z" />
+        android:pathData="@string/glyph_icon_dot_path" />
 </vector>
