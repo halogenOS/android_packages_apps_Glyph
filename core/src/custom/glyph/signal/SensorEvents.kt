@@ -18,7 +18,7 @@ import kotlinx.coroutines.flow.emptyFlow
  * collected. Sensors are found by name because vendors reuse the numeric types beyond the
  * Android ones. A device without the sensor yields an empty flow.
  */
-fun SensorManager.events(stringType: String): Flow<FloatArray> {
+fun SensorManager.events(stringType: String, rate: SensorRate = SensorRate.NORMAL): Flow<FloatArray> {
     val sensor = getSensorList(Sensor.TYPE_ALL).firstOrNull { it.stringType == stringType } ?: return emptyFlow()
     return callbackFlow {
         val listener = object : SensorEventListener {
@@ -28,7 +28,7 @@ fun SensorManager.events(stringType: String): Flow<FloatArray> {
 
             override fun onAccuracyChanged(sensor: Sensor, accuracy: Int) = Unit
         }
-        registerListener(listener, sensor, SensorManager.SENSOR_DELAY_NORMAL)
+        registerListener(listener, sensor, rate.delay)
         awaitClose { unregisterListener(listener) }
     }
 }
