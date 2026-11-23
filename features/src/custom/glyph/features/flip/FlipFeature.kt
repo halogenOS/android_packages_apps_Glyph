@@ -15,8 +15,10 @@ import custom.glyph.feature.GlyphFeature
 import custom.glyph.glyph
 import custom.glyph.platform.internalRingerMode
 import custom.glyph.signal.AwakeEvents
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 
 /**
  * Laying the phone face down plays the flip animation and switches the ringer to the chosen
@@ -37,13 +39,28 @@ class FlipFeature(private val context: Context) : GlyphFeature {
     }
 
     private suspend fun followFlips() {
-        val positions = AwakeEvents<ScreenFacing>(wakeLock)
+        val signals = AwakeEvents<FlipSignal>(wakeLock)
         var position = if (settings[FlipSettings.ringerBefore].first() != FlipSettings.NONE) FlipPosition.FACE_DOWN else FlipPosition.UNSEEN
-        context.listenScreenFacing(positions::offer)?.use {
-            positions.handleEach { facing ->
-                val step = position.next(facing)
-                position = step.position
-                perform(step.action)
+        val hasPickUpSensor = glyph.device.hasPickUpSensor
+        var waitForPickUp = hasPickUpSensor && settings[FlipSettings.waitForPickUp].first()
+        var pickUp: AutoCloseable? = null
+        context.listenScreenFacing { signals.offer(FlipSignal.Facing(it)) }?.use {
+            coroutineScope {
+                if (hasPickUpSensor) {
+                    launch { settings[FlipSettings.waitForPickUp].collect { signals.offer(FlipSignal.WaitForPickUp(it)) } }
+                }
+                try {
+                    signals.handleEach { signal ->
+                        if (signal is FlipSignal.WaitForPickUp) waitForPickUp = signal.on
+                        val step = position.next(signal, waitForPickUp)
+                        position = step.position
+                        pickUp?.close()
+                        pickUp = if (waitForPickUp && position.watchesPickUp) context.requestPickUp { signals.offer(FlipSignal.PickedUp) } else null
+                        perform(step.action)
+                    }
+                } finally {
+                    pickUp?.close()
+                }
             }
         }
     }

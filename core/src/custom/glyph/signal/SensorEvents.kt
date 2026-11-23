@@ -8,6 +8,8 @@ import android.hardware.Sensor
 import android.hardware.SensorEvent
 import android.hardware.SensorEventListener
 import android.hardware.SensorManager
+import android.hardware.TriggerEvent
+import android.hardware.TriggerEventListener
 import android.util.Log
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
@@ -43,6 +45,23 @@ fun SensorManager.listen(stringType: String, rate: SensorRate, onValues: (FloatA
         return null
     }
     return AutoCloseable { unregisterListener(listener) }
+}
+
+/**
+ * Runs [onFired] inside the listener once the one-shot sensor with this string type fires, unless
+ * the returned request is closed first. Null on a device without the sensor, or when the sensor
+ * cannot be requested.
+ */
+fun SensorManager.requestTrigger(stringType: String, onFired: () -> Unit): AutoCloseable? {
+    val sensor = sensorOfType(stringType) ?: return null
+    val listener = object : TriggerEventListener() {
+        override fun onTrigger(event: TriggerEvent) = onFired()
+    }
+    if (!requestTriggerSensor(listener, sensor)) {
+        Log.w(TAG, "Cannot request $stringType")
+        return null
+    }
+    return AutoCloseable { cancelTriggerSensor(listener, sensor) }
 }
 
 private fun SensorManager.sensorOfType(stringType: String): Sensor? {
