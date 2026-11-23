@@ -8,27 +8,45 @@ import android.hardware.Sensor
 import android.hardware.SensorEvent
 import android.hardware.SensorEventListener
 import android.hardware.SensorManager
+import android.util.Log
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.callbackFlow
-import kotlinx.coroutines.flow.emptyFlow
+
+private const val TAG = "SensorEvents"
 
 /**
- * The values of every event of the sensor with this string type, for as long as the flow is
+ * The values of every event from the sensor with this string type, for as long as the flow is
  * collected. Sensors are found by name because vendors reuse the numeric types beyond the
- * Android ones. A device without the sensor yields an empty flow.
+ * Android ones. A device without the sensor, or a sensor that cannot be registered, yields an
+ * empty flow.
  */
-fun SensorManager.events(stringType: String, rate: SensorRate = SensorRate.NORMAL): Flow<FloatArray> {
-    val sensor = getSensorList(Sensor.TYPE_ALL).firstOrNull { it.stringType == stringType } ?: return emptyFlow()
-    return callbackFlow {
-        val listener = object : SensorEventListener {
-            override fun onSensorChanged(event: SensorEvent) {
-                trySend(event.values.copyOf())
-            }
+fun SensorManager.events(stringType: String, rate: SensorRate = SensorRate.NORMAL): Flow<FloatArray> = callbackFlow {
+    val registration = listen(stringType, rate) { trySend(it) }
+    if (registration == null) close() else awaitClose(registration::close)
+}
 
-            override fun onAccuracyChanged(sensor: Sensor, accuracy: Int) = Unit
-        }
-        registerListener(listener, sensor, rate.delay)
-        awaitClose { unregisterListener(listener) }
+/**
+ * Runs [onValues] inside the listener for every event from the sensor with this string type, until
+ * the returned registration is closed. Null on a device without the sensor, or when the sensor
+ * cannot be registered.
+ */
+fun SensorManager.listen(stringType: String, rate: SensorRate, onValues: (FloatArray) -> Unit): AutoCloseable? {
+    val sensor = sensorOfType(stringType) ?: return null
+    val listener = object : SensorEventListener {
+        override fun onSensorChanged(event: SensorEvent) = onValues(event.values.copyOf())
+
+        override fun onAccuracyChanged(sensor: Sensor, accuracy: Int) = Unit
     }
+    if (!registerListener(listener, sensor, rate.delay)) {
+        Log.w(TAG, "Cannot register $stringType")
+        return null
+    }
+    return AutoCloseable { unregisterListener(listener) }
+}
+
+private fun SensorManager.sensorOfType(stringType: String): Sensor? {
+    val sensor = getSensorList(Sensor.TYPE_ALL).firstOrNull { it.stringType == stringType }
+    if (sensor == null) Log.w(TAG, "No sensor $stringType")
+    return sensor
 }
