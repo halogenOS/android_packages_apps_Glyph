@@ -6,6 +6,7 @@ package custom.glyph.features.flip
 
 import android.content.Context
 import android.media.AudioManager
+import android.os.PowerManager
 import custom.glyph.animation.frames
 import custom.glyph.arbiter.GlyphRequest
 import custom.glyph.arbiter.Preemption
@@ -13,9 +14,9 @@ import custom.glyph.arbiter.Priority
 import custom.glyph.feature.GlyphFeature
 import custom.glyph.glyph
 import custom.glyph.platform.internalRingerMode
+import custom.glyph.signal.AwakeEvents
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.flow.withIndex
 
 /**
  * Laying the phone face down plays the flip animation and switches the ringer to the chosen
@@ -27,6 +28,7 @@ class FlipFeature(private val context: Context) : GlyphFeature {
     private val glyph = context.glyph
     private val settings = glyph.settings
     private val audio = context.getSystemService(AudioManager::class.java)
+    private val wakeLock = context.getSystemService(PowerManager::class.java).newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, WAKE_TAG)
 
     override suspend fun run() {
         settings[FlipSettings.enabled].collectLatest { enabled ->
@@ -35,16 +37,27 @@ class FlipFeature(private val context: Context) : GlyphFeature {
     }
 
     private suspend fun followFlips() {
-        context.faceDown()
-            .withIndex()
-            .collect { (index, faceDown) ->
-                if (faceDown) {
-                    applyRinger()
-                    if (index > 0) playFlipAnimation()
-                } else {
-                    restoreRinger()
-                }
+        val positions = AwakeEvents<ScreenFacing>(wakeLock)
+        var position = if (settings[FlipSettings.ringerBefore].first() != FlipSettings.NONE) FlipPosition.FACE_DOWN else FlipPosition.UNSEEN
+        context.listenScreenFacing(positions::offer)?.use {
+            positions.handleEach { facing ->
+                val step = position.next(facing)
+                position = step.position
+                perform(step.action)
             }
+        }
+    }
+
+    private suspend fun perform(action: FlipAction) {
+        when (action) {
+            FlipAction.NONE -> Unit
+            FlipAction.APPLY_RINGER -> applyRinger()
+            FlipAction.APPLY_RINGER_AND_ANIMATE -> {
+                applyRinger()
+                playFlipAnimation()
+            }
+            FlipAction.RESTORE_RINGER -> restoreRinger()
+        }
     }
 
     private suspend fun applyRinger() {
@@ -71,5 +84,6 @@ class FlipFeature(private val context: Context) : GlyphFeature {
     private companion object {
         const val SOURCE = "flip"
         const val FLIP_ANIMATION = "system/flip"
+        const val WAKE_TAG = "custom.glyph:flip"
     }
 }
