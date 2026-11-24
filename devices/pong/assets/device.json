@@ -147,7 +147,6 @@
   "sensors": {
     "backLight": "android.sensor.amblient_back_light_scene",
     "flatMotion": "android.sensor.horizon_motion_detect",
-    "pickUp": "android.sensor.pick_up_gesture",
     "screenFacing": "android.sensor.screen_upward"
   },
   "nodes": {

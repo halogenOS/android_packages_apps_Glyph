@@ -11,10 +11,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import custom.glyph.features.R
-import custom.glyph.glyph
 import custom.glyph.ui.feature.FeatureEntry
 import custom.glyph.ui.feature.FeaturePage
 import custom.glyph.ui.settings.ChoiceDialog
@@ -43,22 +41,12 @@ object FlipEntry : FeatureEntry {
     override val page = FeaturePage(R.string.flip) {
         val enabled = rememberSetting(FlipSettings.enabled)
         val ringer = rememberSetting(FlipSettings.ringerMode)
-        val waitForPickUp = rememberSetting(FlipSettings.waitForPickUp)
-        val hasPickUpSensor = LocalContext.current.glyph.device.hasPickUpSensor
         var choosing by remember { mutableStateOf(false) }
 
         SettingsCard {
             SwitchRow(stringResource(R.string.flip), enabled.value, enabled.set, summary = stringResource(R.string.flip_summary))
             if (enabled.value) {
                 LinkRow(stringResource(R.string.flip_ringer), stringResource(labelOf(ringer.value)), onClick = { choosing = true })
-                if (hasPickUpSensor) {
-                    SwitchRow(
-                        stringResource(R.string.flip_wait_for_pick_up),
-                        waitForPickUp.value,
-                        waitForPickUp.set,
-                        summary = stringResource(R.string.flip_wait_for_pick_up_summary),
-                    )
-                }
             }
         }
         if (choosing) {

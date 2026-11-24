@@ -27,8 +27,6 @@
     <string name="flip_summary">Lay the phone face down to play a light and switch the ringer</string>
     <string name="flip_ringer">Ringer while face down</string>
     <string name="flip_ringer_summary">%1$s while face down</string>
-    <string name="flip_wait_for_pick_up">Keep ringer until picked up</string>
-    <string name="flip_wait_for_pick_up_summary">Use the motion sensor when the position of the phone is unclear</string>
     <string name="ringer_vibrate">Vibrate</string>
     <string name="ringer_silent">Silent</string>
     <string name="ringer_normal">Ring</string>
