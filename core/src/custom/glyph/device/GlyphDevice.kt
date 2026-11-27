@@ -65,8 +65,10 @@ data class GlyphDevice(
 
     /**
      * The driver node frames are written to, and optionally the node that wakes the LED chip for
-     * them. [setup] holds driver nodes and the values they get once, before the first frame, such
-     * as a driver's own brightness that would otherwise scale every frame down.
+     * them. [keepOnInSleep] is the node of a driver that turns the chip off when the system
+     * suspends unless told otherwise. [setup] holds driver nodes and the values they get once,
+     * before the first frame, such as a driver's own brightness that would otherwise scale every
+     * frame down.
      */
     @Serializable
     data class FrameNode(
@@ -74,6 +76,7 @@ data class GlyphDevice(
         val size: Int,
         val maxLevel: Int,
         val power: Power? = null,
+        val keepOnInSleep: Power? = null,
         val setup: Map<String, String> = emptyMap(),
     )
 

@@ -8,6 +8,11 @@
       "node": "/sys/class/leds/led_strips/operating_mode",
       "active": "1",
       "standby": "2"
+    },
+    "keepOnInSleep": {
+      "node": "/sys/class/leds/led_strips/always_on",
+      "active": "1",
+      "standby": "0"
     }
   },
   "outline": {

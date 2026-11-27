@@ -15,7 +15,8 @@ import kotlin.math.roundToInt
  * Writes frames to the LED driver's frame node as space separated hardware levels, and each
  * indicator's level to its own node whenever it changes. The chip is woken before anything is
  * lit, which may reset the indicators, so they are written again; it rests once the frame and
- * every indicator are dark.
+ * every indicator are dark. While anything is lit, the driver is told to keep the chip on when
+ * the system suspends, so a still light stays lit without keeping the CPU awake.
  */
 class SysfsOutput(
     private val node: GlyphDevice.FrameNode,
@@ -27,6 +28,7 @@ class SysfsOutput(
 
     init {
         node.setup.forEach { (path, value) -> write(path, value) }
+        node.keepOnInSleep?.let { write(it.node, it.standby) }
     }
 
     override fun show(frame: Frame, indicators: Map<String, Float>) {
@@ -44,6 +46,7 @@ class SysfsOutput(
         }
         written = levels
         if (power != null && !lit) write(power.node, power.standby)
+        if (lit != awake) node.keepOnInSleep?.let { write(it.node, if (lit) it.active else it.standby) }
         awake = lit
     }
 
